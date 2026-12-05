@@ -47,9 +47,20 @@ format_time() {
     printf "%02d:%02d" $((total_sec / 60)) $((total_sec % 60))
 }
 
+read_socket() {
+    # Bash can't open a Unix socket itself, so use whichever client is
+    # installed. socat comes first: Omarchy's orphan cleanup has removed
+    # openbsd-netcat before (4.6), which silently broke a nc-only version.
+    if command -v socat >/dev/null 2>&1; then
+        timeout 1 socat -u "UNIX-CONNECT:$sock" - 2>/dev/null
+    elif command -v nc >/dev/null 2>&1; then
+        timeout 1 nc -U "$sock" </dev/null 2>/dev/null
+    fi
+}
+
 # --- Try the live socket first ---
-if [ -S "$sock" ] && command -v nc >/dev/null 2>&1; then
-    live_json=$(timeout 1 nc -U "$sock" </dev/null 2>/dev/null || true)
+if [ -S "$sock" ]; then
+    live_json=$(read_socket || true)
     if [ -n "$live_json" ] && echo "$live_json" | jq -e . >/dev/null 2>&1; then
         phase=$(echo "$live_json" | jq -r '.phase')
         label=$(echo "$live_json" | jq -r '.label')

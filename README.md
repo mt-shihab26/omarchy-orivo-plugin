@@ -11,7 +11,7 @@ It talks to orivo over orivo's live IPC socket:
 
 - `~/.local/state/orivo/orivo.sock` — a Unix domain socket orivo opens
   while its TUI is running. `scripts/orivo-status.sh` connects with
-  `nc -U`, and orivo writes back one JSON line describing its current
+  `socat` (or `nc -U` if socat is missing), and orivo writes back one JSON line describing its current
   in-memory state (phase, exact remaining time, and whether it's actually
   running or paused) before closing the connection.
 - `~/.local/state/orivo/store.json` and `~/.config/orivo/config.toml` are
